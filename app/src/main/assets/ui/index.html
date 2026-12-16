@@ -61,7 +61,7 @@
     <div id="gate-msg" class="msg"></div>
   </div>
   <p class="foot muted small" id="gate-node">Starting node…</p>
-  <p class="foot"><a href="#frostoise" class="link frost">Open Frostoise miner →</a></p>
+  <p class="foot"><a href="#frostoise" class="link frost">Open Qoiner miner →</a></p>
 </section>
 
 <!-- ================= Wallet ================= -->
@@ -287,8 +287,8 @@
         <h2>About this proof of concept</h2>
         <p><b>Quantum-safe signatures.</b> Every transaction is signed with LMS (RFC 8554, NIST SP 800-208), a hash-based scheme. Shor's algorithm breaks the elliptic curves under Monero and Wownero; it doesn't apply to SHA-256. Each key has 1,024 one-time signatures. The chain makes sure none is ever used twice, and the wallet rotates to a new key before they run out.</p>
         <p><b>Not private.</b> Balances and transfers are public, like Bitcoin. CryptoNote's ring signatures and stealth addresses use elliptic curves, and no practical quantum-safe replacement exists yet.</p>
-        <p><b>Tone-gated mining.</b> Frostoise mines only while the phone hears one of three tones: 4.0 Hz (delta), 7.83 Hz (theta, the Schumann resonance) or 11.11 Hz (alpha). The tone sets how hard it mines: low, medium or high. Each block records the reading. Other nodes can check that the reading is plausible, but they can't prove a physical resonator was there: a synthesized tone looks the same.</p>
-        <p class="muted small">Graysons Vault · Frostoise · MyFrost · Qoin on Frostchain v0.5 · <span id="about-platform"></span></p>
+        <p><b>Tone-gated mining.</b> Qoiner mines only while the phone hears one of three tones: 4.0 Hz (delta), 7.83 Hz (theta, the Schumann resonance) or 11.11 Hz (alpha). The tone sets how hard it mines: low, medium or high. Each block records the reading. Other nodes can check that the reading is plausible, but they can't prove a physical resonator was there: a synthesized tone looks the same.</p>
+        <p class="muted small">Graysons Vault · Qoiner · MyFrost · Qoin on Frostchain v0.5 · <span id="about-platform"></span></p>
       </div>
     </div>
   </main>
@@ -303,11 +303,11 @@
   </nav>
 </section>
 
-<!-- ================= Frostoise ================= -->
+<!-- ================= Qoiner ================= -->
 <section id="frostoise" class="screen frost-screen hidden">
   <header class="bar frost-bar">
     <img src="frostoise.svg" alt="" class="logo sm">
-    <div class="who"><b>Frostoise</b><span class="small">Tone-gated Qoin miner</span></div>
+    <div class="who"><b>Qoiner</b><span class="small">Tone-gated Qoin miner</span></div>
     <span class="pill" id="f-node-pill"><span class="dot" id="f-node-dot"></span><span id="f-node-text">…</span></span>
   </header>
   <main>
@@ -343,7 +343,7 @@
       <input id="m-threads" type="range" min="1" max="4" value="1">
       <button class="btn frost wide" id="mine-btn">Start mining</button>
       <div id="f-msg" class="msg"></div>
-      <p class="small muted">Frostoise only hashes while it is locked on 4.0, 7.83 or 11.11 Hz. 4.0 Hz mines on low (up to 2 threads), 7.83 Hz on medium (about half) and 11.11 Hz on high (all of them). Blocks come about every 5 minutes, never sooner than 4½ minutes after the last one. Rewards unlock after 12 blocks.</p>
+      <p class="small muted">Qoiner only hashes while it is locked on 4.0, 7.83 or 11.11 Hz. 4.0 Hz mines on low (up to 2 threads), 7.83 Hz on medium (about half) and 11.11 Hz on high (all of them). Blocks come about every 5 minutes, never sooner than 4½ minutes after the last one. Rewards unlock after 12 blocks.</p>
     </div>
 
     <div class="card" id="qoin-receipt">
