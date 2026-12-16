@@ -1,4 +1,4 @@
-/* Graysons Wallet + Frostoise + MyFrost UI. Talks to the Frostchain node through
+/* Graysons Wallet + Qoiner + MyFrost UI. Talks to the Frostchain node through
    window.FrostBridge on Android, or POST /wallet/api on desktop. No external libraries. */
 (function () {
   'use strict';
@@ -122,7 +122,7 @@
   var S = { status: null, wallet: null, page: 'home', lastHeight: -1, sensor: 'mag', review: null, cores: 4 };
 
   // ---------------- routing: one page, three apps ----------------
-  var TITLES = { wallet: 'Graysons Wallet', frostoise: 'Frostoise', myfrost: 'MyFrost' };
+  var TITLES = { wallet: 'Graysons Wallet', frostoise: 'Qoiner', myfrost: 'MyFrost' };
   function mode() {
     var h = location.hash || '#wallet';
     return h.indexOf('#frostoise') === 0 ? 'frostoise' : h.indexOf('#myfrost') === 0 ? 'myfrost' : 'wallet';
@@ -345,7 +345,7 @@
   function loadHistory() {
     if (!S.wallet || !S.wallet.open) return;
     call('wallet.history').then(function (l) {
-      $('history').innerHTML = l.length ? l.map(txItem).join('') : '<li class="empty">Nothing yet. Mine with Frostoise or share your address to get paid.</li>';
+      $('history').innerHTML = l.length ? l.map(txItem).join('') : '<li class="empty">Nothing yet. Mine with Qoiner or share your address to get paid.</li>';
     });
   }
   function loadRecent() {
@@ -447,7 +447,7 @@
     call('node.blocks', { count: 8 }).then(function (l) {
       $('blocks').innerHTML = l.length ? l.map(function (b) {
         return '<li><span>#' + b.height + ' · ' + esc(b.miner) + '</span><span>' + esc(b.paid) + ' QNR · ' + b.hz.toFixed(2) + ' Hz ' + esc(b.sensor) + '<br>' + ago(b.time) + '</span></li>';
-      }).join('') : '<li class="muted small">No blocks yet. Mining is open: play a tone in Frostoise to find block 1.</li>';
+      }).join('') : '<li class="muted small">No blocks yet. Mining is open: play a tone in Qoiner to find block 1.</li>';
     });
     loadExplorer();
   }
@@ -489,7 +489,7 @@
         '<dt>Reward</dt><dd>' + esc(b.paid) + ' QNR</dd>' +
         '<dt>Transactions</dt><dd>' + b.txs + '</dd>' +
         '<dt>Hash</dt><dd class="mono">' + esc(b.hash) + '</dd>'
-      : '<dt>Blocks</dt><dd>None yet. Mining is open: play a tone in Frostoise to find block 1.</dd>';
+      : '<dt>Blocks</dt><dd>None yet. Mining is open: play a tone in Qoiner to find block 1.</dd>';
   }
   function rezStart() { if (!REZ.raf) REZ.raf = requestAnimationFrame(rezFrame); }
   function rezFrame(now) {
@@ -662,7 +662,7 @@
     call('wallet.close').then(function () { S.wallet = { open: false }; show(mode()); });
   });
 
-  // ---------------- Frostoise ----------------
+  // ---------------- Qoiner ----------------
   (function buildSpectrum() {
     var html = '';
     for (var i = 0; i < 33; i++) {
@@ -690,7 +690,7 @@
     if (!window.FrostBridge || !window.FrostBridge.requestPermissions || !list.length) return Promise.resolve({ mic: true, notify: true });
     return new Promise(function (resolve) { permWaiter = resolve; window.FrostBridge.requestPermissions(list.join(',')); });
   }
-  var MIC_DENIED = 'Frostoise needs the microphone permission to listen for the resonator. You can allow it in Android Settings → Apps → Graysons Wallet → Permissions.';
+  var MIC_DENIED = 'Qoiner needs the microphone permission to listen for the resonator. You can allow it in Android Settings → Apps → Graysons Wallet → Permissions.';
   function startSensor() {
     var btn = $('sensor-btn');
     busy(btn, true, 'Starting…');
@@ -768,7 +768,7 @@
     else $('m-payout').placeholder = w.open ? 'your wallet: ' + walletAddr(w) : 'name.frostchain to pay';
     $('f-wallet').innerHTML = w.open
       ? esc(w.label) + ' · <b>' + esc(walletAddr(w)) + '</b><br>' + esc(w.balanceText) + ' QNR' + (w.immature !== '0' ? ' + ' + esc(w.immatureText) + ' locked from mining' : '')
-      : 'No wallet open. Open Graysons Wallet so Frostoise can pay you, or type a .frostchain name above.';
+      : 'No wallet open. Open Graysons Wallet so Qoiner can pay you, or type a .frostchain name above.';
   }
 
   // ---------------- MyFrost: send and receive by @name ----------------
