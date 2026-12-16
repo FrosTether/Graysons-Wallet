@@ -270,7 +270,7 @@ public abstract class WebActivity extends Activity {
             WebActivity.this.runOnUiThread(new Runnable() {
                 @Override // java.lang.Runnable
                 public void run() {
-                    WebActivity.this.setTitle("frostoise".equals(str) ? "Frostoise" : "myfrost".equals(str) ? "MyFrost" : "Graysons Wallet");
+                    WebActivity.this.setTitle("frostoise".equals(str) ? "Qoiner" : "myfrost".equals(str) ? "MyFrost" : "Graysons Wallet");
                 }
             });
         }
