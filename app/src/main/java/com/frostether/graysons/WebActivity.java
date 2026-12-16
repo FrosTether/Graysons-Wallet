@@ -49,6 +49,9 @@ public abstract class WebActivity extends Activity {
         settings.setJavaScriptEnabled(true);
         settings.setDomStorageEnabled(true);
         settings.setAllowFileAccess(false);
+        settings.setAllowFileAccessFromFileURLs(false);
+        settings.setAllowUniversalAccessFromFileURLs(false);
+        settings.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER);
         settings.setAllowContentAccess(false);
         settings.setGeolocationEnabled(false);
         settings.setSupportZoom(false);
@@ -58,10 +61,10 @@ public abstract class WebActivity extends Activity {
             @Override // android.webkit.WebViewClient
             public boolean shouldOverrideUrlLoading(WebView webView, WebResourceRequest webResourceRequest) {
                 Uri url = webResourceRequest.getUrl();
-                if (url.toString().startsWith(WebActivity.BASE)) {
+                if (WebActivity.BASE.equals(url.toString()) || (WebActivity.BASE.equals(url.toString().split("#", 2)[0]) && url.getFragment() != null)) {
                     return false;
                 }
-                if ("https".equals(url.getScheme()) || "http".equals(url.getScheme())) {
+                if (webResourceRequest.isForMainFrame() && "https".equals(url.getScheme())) {
                     try {
                         WebActivity.this.startActivity(new Intent("android.intent.action.VIEW", url));
                     } catch (RuntimeException e) {
@@ -267,7 +270,7 @@ public abstract class WebActivity extends Activity {
             WebActivity.this.runOnUiThread(new Runnable() {
                 @Override // java.lang.Runnable
                 public void run() {
-                    WebActivity.this.setTitle("frostoise".equals(str) ? "Frostoise" : "myfrost".equals(str) ? "MyFrost" : "Graysons Vault");
+                    WebActivity.this.setTitle("frostoise".equals(str) ? "Qoiner" : "myfrost".equals(str) ? "MyFrost" : "Graysons Wallet");
                 }
             });
         }
