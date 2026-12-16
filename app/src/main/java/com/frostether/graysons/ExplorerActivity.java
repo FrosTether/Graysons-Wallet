@@ -26,7 +26,7 @@ public final class ExplorerActivity extends Activity {
         int pad = (int)(16 * getResources().getDisplayMetrics().density);
         layout.setPadding(pad,pad,pad,pad);
         TextView title = new TextView(this);
-        title.setText("Qoin Explorer");
+        title.setText("Ice Lynx");
         title.setTextSize(26);
         layout.addView(title);
         TextView note = new TextView(this);
