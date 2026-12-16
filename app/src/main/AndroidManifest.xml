@@ -79,7 +79,7 @@
             </intent-filter>
         </activity>
 
-        <activity android:name=".ExplorerActivity" android:exported="true" android:label="Qoin Explorer" android:icon="@mipmap/ic_myfrost">
+        <activity android:name=".ExplorerActivity" android:exported="true" android:label="Ice Lynx" android:icon="@mipmap/ic_myfrost">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
