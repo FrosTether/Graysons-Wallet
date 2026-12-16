@@ -1,4 +1,4 @@
-/* Graysons Vault + Frostoise + MyFrost UI. Talks to the Frostchain node through
+/* Graysons Wallet + Frostoise + MyFrost UI. Talks to the Frostchain node through
    window.FrostBridge on Android, or POST /wallet/api on desktop. No external libraries. */
 (function () {
   'use strict';
@@ -18,7 +18,8 @@
     if (window.FrostBridge) {
       return new Promise(function (resolve, reject) {
         var id = String(++seq);
-        waiting[id] = { resolve: resolve, reject: reject };
+        var timeout = setTimeout(function () { delete waiting[id]; reject(new Error('Node response timed out; check status before retrying a payment.')); }, 60000);
+        waiting[id] = { resolve: function(v) { clearTimeout(timeout); resolve(v); }, reject: function(e) { clearTimeout(timeout); reject(e); } };
         window.FrostBridge.call(id, method, JSON.stringify(params || {}));
       });
     }
@@ -121,7 +122,7 @@
   var S = { status: null, wallet: null, page: 'home', lastHeight: -1, sensor: 'mag', review: null, cores: 4 };
 
   // ---------------- routing: one page, three apps ----------------
-  var TITLES = { wallet: 'Graysons Vault', frostoise: 'Frostoise', myfrost: 'MyFrost' };
+  var TITLES = { wallet: 'Graysons Wallet', frostoise: 'Frostoise', myfrost: 'MyFrost' };
   function mode() {
     var h = location.hash || '#wallet';
     return h.indexOf('#frostoise') === 0 ? 'frostoise' : h.indexOf('#myfrost') === 0 ? 'myfrost' : 'wallet';
@@ -619,7 +620,7 @@
     if (TONE.on) {
       TONE.on = false;
       if (TONE.master) TONE.master.gain.setTargetAtTime(0, TONE.ac.currentTime, 0.05);
-      setTimeout(toneStopNodes, 250);
+      toneStopNodes();
       toneTag(); return;
     }
     try {
@@ -632,7 +633,7 @@
         TONE.master.gain.setTargetAtTime(Number($('tone-vol').value) / 100, TONE.ac.currentTime, 0.08);
         toneTag();
       };
-      if (TONE.ac.state === 'suspended') TONE.ac.resume().then(go); else go();
+      if (TONE.ac.state === 'suspended') TONE.ac.resume().then(go).catch(function(e) { msg('f-msg', 'Audio unavailable: ' + e.message, 'err'); }); else go();
     } catch (e) { msg('f-msg', 'This phone can’t play the tone here: ' + e.message, 'err'); }
   });
   document.addEventListener('click', function (e) {
@@ -689,7 +690,7 @@
     if (!window.FrostBridge || !window.FrostBridge.requestPermissions || !list.length) return Promise.resolve({ mic: true, notify: true });
     return new Promise(function (resolve) { permWaiter = resolve; window.FrostBridge.requestPermissions(list.join(',')); });
   }
-  var MIC_DENIED = 'Frostoise needs the microphone permission to listen for the resonator. You can allow it in Android Settings → Apps → Graysons Vault → Permissions.';
+  var MIC_DENIED = 'Frostoise needs the microphone permission to listen for the resonator. You can allow it in Android Settings → Apps → Graysons Wallet → Permissions.';
   function startSensor() {
     var btn = $('sensor-btn');
     busy(btn, true, 'Starting…');
@@ -767,7 +768,7 @@
     else $('m-payout').placeholder = w.open ? 'your wallet: ' + walletAddr(w) : 'name.frostchain to pay';
     $('f-wallet').innerHTML = w.open
       ? esc(w.label) + ' · <b>' + esc(walletAddr(w)) + '</b><br>' + esc(w.balanceText) + ' QNR' + (w.immature !== '0' ? ' + ' + esc(w.immatureText) + ' locked from mining' : '')
-      : 'No wallet open. Open Graysons Vault so Frostoise can pay you, or type a .frostchain name above.';
+      : 'No wallet open. Open Graysons Wallet so Frostoise can pay you, or type a .frostchain name above.';
   }
 
   // ---------------- MyFrost: send and receive by @name ----------------
@@ -811,14 +812,14 @@
     if (MF.page === 'home') mfLoadActivity();
   }
 
-  // unlock (wallets are created in Graysons Vault)
+  // unlock (wallets are created in Graysons Wallet)
   function mfLoadWallets() {
     call('wallets.list').then(function (list) {
       $('mf-file').innerHTML = list.map(function (w) {
         return '<option value="' + esc(w.file) + '">' + esc(w.label) + (w.name ? ' · ' + esc(atName(w.name)) : '') + (w.watch ? ' (watch-only)' : '') + '</option>';
       }).join('');
       $('mf-unlock').classList.toggle('hidden', !list.length);
-      if (!list.length) msg('mf-gate-msg', 'No wallets on this phone yet. Make one in Graysons Vault, then come back.');
+      if (!list.length) msg('mf-gate-msg', 'No wallets on this phone yet. Make one in Graysons Wallet, then come back.');
     }).catch(function () {});
   }
   $('mf-unlock').addEventListener('submit', function (e) {
