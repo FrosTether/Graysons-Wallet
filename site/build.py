@@ -140,6 +140,11 @@ def main():
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_text(page_html(p, site_url, values, base_css, site_js))
     shutil.copy(REPO / "node/install.sh", out / "node/install.sh")
+    # Standalone Qnero pre-launch pages; preserve them on every site rebuild.
+    for slug in ("qnero", "theft"):
+        target = out / slug
+        target.mkdir(exist_ok=True)
+        shutil.copy(SITE / "preview" / (slug + ".html"), target / "index.html")
 
     missing = dict(PAGES[0], slug="404", title="Not here | Qoin")
     (out / "404.html").write_text(
