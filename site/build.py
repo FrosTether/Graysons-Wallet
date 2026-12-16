@@ -145,6 +145,11 @@ def main():
         target = out / slug
         target.mkdir(exist_ok=True)
         shutil.copy(SITE / "preview" / (slug + ".html"), target / "index.html")
+    # Keep the legacy download page separate; default to the new QOIN portal.
+    legacy = out / "legacy"
+    legacy.mkdir(exist_ok=True)
+    shutil.copy(out / "index.html", legacy / "index.html")
+    shutil.copy(SITE / "preview" / "qnero.html", out / "index.html")
 
     missing = dict(PAGES[0], slug="404", title="Not here | Qoin")
     (out / "404.html").write_text(
