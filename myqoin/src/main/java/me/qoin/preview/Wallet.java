@@ -10,6 +10,14 @@ import java.util.Locale;
 
 public final class Wallet extends Activity {
     private LinearLayout view;
+    private android.os.CancellationSignal pending;
+    private static final String[] HZ = {"174","285","396","417","528","639","741","852","963"};
+
+    @Override protected void onDestroy() {
+        if (pending != null) pending.cancel();
+        super.onDestroy();
+    }
+
 
     private TextView label(String text, int size) {
         TextView t = new TextView(this);
@@ -45,6 +53,12 @@ public final class Wallet extends Activity {
         name.setSingleLine();
         name.setSaveEnabled(false);
         view.addView(name);
+        label("Solfeggio carrier (Hz)",18);
+        Spinner tone = new Spinner(this);
+        tone.setAdapter(new ArrayAdapter<String>(this,android.R.layout.simple_spinner_dropdown_item,HZ));
+        tone.setSelection(8);
+        view.addView(tone);
+        label("100 seconds each · Delta 4 Hz → Alpha 11.11 Hz → Theta 7.83 Hz. Audio is optional and never used as a key.",15);
         TextView status = label("",16);
         Button save = button("Save local profile");
         Button studio = button("Open QoinWave Studio");
@@ -52,6 +66,8 @@ public final class Wallet extends Activity {
             String handle = Profile.read(this);
             if (handle != null) {
                 name.setText(handle);
+                String selected = getSharedPreferences("audio",0).getString("carrier","963");
+                for (int i=0;i<HZ.length;i++) if (HZ[i].equals(selected)) tone.setSelection(i);
                 status.setText(handle + ".qoin.me.wav");
             }
         } catch (Exception error) {
@@ -67,6 +83,7 @@ public final class Wallet extends Activity {
             }
             try {
                 Profile.write(this,handle);
+                getSharedPreferences("audio",0).edit().putString("carrier",HZ[tone.getSelectedItemPosition()]).apply();
                 status.setText(handle + ".qoin.me.wav");
             } catch (Exception error) {
                 status.setText("Profile could not be saved.");
@@ -76,10 +93,37 @@ public final class Wallet extends Activity {
         studio.setOnClickListener(v -> {
             try {
                 String saved = Profile.read(this);
-                Uri url = Uri.parse("https://qoin.finux.tech/" + (saved == null ? "#studio" : "#name=" + Uri.encode(saved)));
+                Uri url = Uri.parse("https://qoin.finux.tech/" + (saved == null ? "#studio" : "#name=" + Uri.encode(saved) + "&hz=" + HZ[tone.getSelectedItemPosition()]));
                 startActivity(new Intent(Intent.ACTION_VIEW,url));
             } catch (Exception error) {
                 status.setText("Unable to open the studio.");
+            }
+        });
+        label("Two-factor approval test",20);
+        label("On Android 11+ a device key requires strong biometrics every time. Test only, 0 QOIN to self. No real spending.",15);
+        TextView auth = label("",15);
+        Button test = button("Test both factors");
+        test.setOnClickListener(v -> {
+            auth.setText("");
+            if (android.os.Build.VERSION.SDK_INT < 30) {
+                auth.setText("Android 11 or later required. Approval blocked.");
+                return;
+            }
+            try {
+                String handle = Profile.read(this);
+                if (handle == null || !handle.equals(name.getText().toString().trim().toLowerCase(Locale.ROOT))) {
+                    auth.setText("Save this profile first.");
+                    return;
+                }
+                pending = new android.os.CancellationSignal();
+                test.setEnabled(false);
+                Approval.test(this,handle,pending,message -> {
+                    auth.setText(message);
+                    test.setEnabled(true);
+                });
+            } catch (Exception ex) {
+                auth.setText("Device authentication unavailable. Approval blocked.");
+                test.setEnabled(true);
             }
         });
         label("SoundCloud  /  public tracks only",20);
