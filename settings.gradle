@@ -14,7 +14,7 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = 'graysons-wallet'
+rootProject.name = 'my-qoin'
 
 // core: the Frostchain rules, node and wallet, in plain Java.
 // node: the headless server node (frostnode) for /opt/frostnode.
@@ -22,5 +22,9 @@ include ':core', ':node'
 
 // app: the Android app. It needs the Android SDK, so a server without one builds only core and node.
 if (System.getenv('ANDROID_HOME') || System.getenv('ANDROID_SDK_ROOT') || file('local.properties').exists()) {
+    // Preserve old sources for migration. They are never linked into My.Qoin.
     include ':app'
+    if (!providers.gradleProperty("legacyQnr").isPresent()) {
+        project(':app').projectDir = file('myqoin')
+    }
 }
