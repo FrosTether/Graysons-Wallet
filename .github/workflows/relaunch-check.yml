@@ -16,8 +16,11 @@ jobs:
           distribution: temurin
           java-version: '17'
           cache: gradle
-      - run: ./gradlew --no-daemon :core:test :app:assembleDebug
+      - run: ./gradlew --no-daemon :app:assembleDebug
       - uses: actions/upload-artifact@v4
         with:
-          name: relaunch-debug-not-for-production
-          path: app/build/outputs/apk/debug/*.apk
+          name: My.Qoin-debug-preview
+          if-no-files-found: error
+          path: myqoin/build/outputs/apk/debug/*.apk
+
+      - run: ./gradlew --no-daemon :core:test
